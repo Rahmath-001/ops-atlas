@@ -10,6 +10,7 @@ const api=async(path,payload)=>{
 };
 const showError=(container,error)=>container.replaceChildren(make("p",error.message||"Unavailable.","muted"));
 const describe=(pairs)=>{const dl=make("dl","","definition-list");for(const [k,v] of pairs){dl.append(make("dt",k),make("dd",v===null||v===undefined?"Not recorded":String(v)));}return dl;};
+const diagnostics=pairs=>{const details=make("details","","source-diagnostics");details.append(make("summary","Ranking diagnostics"),describe(pairs));return details;};
 const labels={evidence:"EVIDENCE ONLY",answered:"MODEL ANSWER",refused:"INSUFFICIENT EVIDENCE",model_unavailable:"MODEL UNAVAILABLE"};
 let history=[],currentRows=[],page=0,selectedId=null,sourceRequest=0,inboxFiles=[],inboxSnapshot=null,reports={};
 const perPage=15;
@@ -17,16 +18,20 @@ const setState=(title,message,error=false)=>{state.replaceChildren(make("h3",tit
 const count=()=>{el("count").textContent=q.value.length+" / 500";};
 q.addEventListener("input",count);
 document.querySelectorAll(".example").forEach(b=>b.addEventListener("click",()=>{q.value=b.textContent;count();q.focus();}));
-async function switchView(view,focus=true){
+const views=["ask","corpus","inbox","quality","history"];
+async function switchView(view,focus=true,updateURL=true){
+  if(!views.includes(view))view="ask";document.body.dataset.currentView=view;
+  if(updateURL&&location.hash!=="#"+view)window.history.pushState(null,"","#"+view);
   document.querySelectorAll("[data-panel]").forEach(s=>s.hidden=s.id!=="view-"+view);
   document.querySelectorAll("[data-view]").forEach(b=>b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  if(focus){const head=el("view-"+view).querySelector("h2");if(head){head.tabIndex=-1;head.focus();}}
+  if(focus){const head=el("view-"+view).querySelector("h1,h2");if(head){head.tabIndex=-1;head.focus();}}
   if(view==="corpus")await loadCorpus();
   if(view==="inbox")await loadInbox();
   if(view==="quality")await Promise.all([loadEvaluation(),loadModel()]);
   if(view==="history"){renderHistory();await loadOverview();}
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+window.addEventListener("hashchange",()=>switchView(location.hash.slice(1),false,false));
 async function loadOverview(){
   try{
     const data=await api("/api/overview");
@@ -72,16 +77,16 @@ function renderQuery(data){
       make("div","Source "+source.id+" · Updated "+source.updated+(cited?" · Cited":""),"meta"),
       make("p",provenanceLabel(source.provenance)),
       make("p",source.excerpt),
-      describe([["BM25 (ranking)",source.bm25],["Matched terms",(source.matched_terms||[]).join(", ")],...(source.rrf===undefined?[]:[["Hybrid rank score",source.rrf],["Secondary similarity",source.secondary_similarity]])]),
+      diagnostics([["BM25 (ranking)",source.bm25],["Matched terms",(source.matched_terms||[]).join(", ")],...(source.rrf===undefined?[]:[["Hybrid rank score",source.rrf],["Secondary similarity",source.secondary_similarity]])]),
       button("Inspect source",async()=>{selectedId=source.id;el("corpus-filter").value="";el("file-filter").value="";page=0;await switchView("corpus");await openSource(source.id,source.provenance);}));
     el("sources").append(card);
   }
 }
 el("query-form").addEventListener("submit",async event=>{
   event.preventDefault();const question=q.value.trim();
-  if(!question||question.length>500){setState("Enter a question","Use 1-500 characters.",true);return;}
+  if(!question||question.length>500){setState("Enter a question","Use 1–500 characters.",true);q.focus();return;}
   const provider=el("provider").value,retrieval=el("retrieval").value,trace=el("save-trace").checked,remember=el("save-session").checked;
-  submit.disabled=true;submit.textContent="Searching…";setState("Checking your question","Searching the local synthetic corpus.");
+  submit.disabled=true;submit.textContent="Searching.";el("query-form").setAttribute("aria-busy","true");setState("Checking your question","Searching indexed local documents.");
   try{
     const data=await api("/api/query",{question,provider,retrieval,trace});
     renderQuery(data);
@@ -89,7 +94,7 @@ el("query-form").addEventListener("submit",async event=>{
     if(trace)await loadOverview();
     if(window.matchMedia("(max-width: 780px)").matches&&!el("view-ask").hidden)el("results-title").focus();
   }catch(error){setState("Unable to complete the request",error.message||"Unknown error.",true);}
-  finally{submit.disabled=false;submit.textContent="Find evidence →";}
+  finally{el("query-form").removeAttribute("aria-busy");submit.disabled=false;submit.textContent="Find evidence →";}
 });
 async function loadCorpus(){
   try{const d=await api("/api/corpus");currentRows=d.sections;const f=el("file-filter"),previous=f.value;f.replaceChildren();for(const [value,label] of [["","All sources"],["legacy","Original synthetic handbook"],...d.documents.map(doc=>[doc.document_id,doc.path+" ("+doc.chunks+" chunks)"])]){const option=make("option",label);option.value=value;f.append(option);}if(Array.from(f.options).some(o=>o.value===previous))f.value=previous;renderCorpus();}
@@ -118,16 +123,17 @@ async function openSource(id,expected=null){
   target.className="";target.replaceChildren(make("p","Loading indexed passage…","muted"));
   try{
     const s=await api("/api/source?id="+encodeURIComponent(id));if(seq!==sourceRequest)return;
-    target.replaceChildren(make("h3",s.title+" / "+s.section),make("p","Citation ID: "+s.id,"meta"));
+    const heading=make("h3",s.title+" / "+s.section,"source-detail-heading");heading.tabIndex=-1;target.replaceChildren(heading,make("p","Citation ID: "+s.id,"meta"));
     const p=s.provenance;
     if(expected&&(!p||p.chunk_sha256!==expected.chunk_sha256||p.version!==expected.version))target.append(make("p","This source changed after your query. The original retrieved text remains in that result, but rerun the question for current evidence.","warning"));
     const info=[["Indexed/updated",s.updated],["Source",p?p.path:"Original synthetic handbook"]];
-    if(p)info.push(["Format",p.format],["Version",p.version],["Chunk",p.chunk_ordinal],["Lines",p.line_start+"–"+p.line_end],["Document SHA-256",p.document_sha256],["Chunk SHA-256",p.chunk_sha256]);
+    if(p)info.push(["Format",p.format],["Version",p.version],["Chunk",p.chunk_ordinal],p.page?["Page",p.page]:["Lines",p.line_start+"–"+p.line_end],["Document SHA-256",p.document_sha256],["Chunk SHA-256",p.chunk_sha256]);
     if(s.document)info.push(["File size",s.document.bytes+" bytes"],["Indexed chunks",s.document.chunks]);
     target.append(describe(info),make("h4","Exact indexed passage"),make("p",s.body,"passage"),make("h4","Import event history"));
     if(!s.versions.length)target.append(make("p","No imported file history for this original section.","muted"));
     for(const v of s.versions){const card=make("article");card.append(make("strong",v.event+" · version "+v.version),make("p",v.file_name+" · "+v.event_at+" · "+v.count+" chunks"),make("p",v.digest,"meta"));target.append(card);}
     if(s.versions.length)target.append(make("p","Events record metadata only; earlier indexed text is not retained.","note"));
+    if(!el("view-corpus").hidden)heading.focus();
   }catch(e){if(seq===sourceRequest)showError(target,e);}
 }
 async function loadInbox(){
@@ -155,6 +161,7 @@ function metricRows(){
  for(const [name,item] of Object.entries(reports)){
    const r=item.report;
    if(r.modes){for(const [mode,m] of Object.entries(r.modes)){rows.push({name:name+" / "+mode,passed:m.top1_or_refusal_passed??m.passed,total:m.total,modified:item.modified,scope:r.scope});}}
+   else if(r.extractive)rows.push({name:name+" / extractive",total:r.extractive.total,passed:r.extractive.passed,modified:item.modified,scope:r.scope});
    else rows.push({name,total:r.cases,passed:r.passed,modified:item.modified,scope:"Synthetic top evidence or refusal check."});
  }
  return rows;
@@ -171,12 +178,12 @@ async function loadEvaluation(){
 function renderCases(){
   const report=reports[el("eval-filter").value]?.report,target=el("eval-cases");target.replaceChildren();
   if(!report){target.append(make("p","Report not available.","muted"));return;}
-  const groups=report.modes?Object.entries(report.modes):[["lexical",report]];
+  const groups=report.modes?Object.entries(report.modes):report.extractive?[["extractive",report.extractive]]:[["lexical",report]];
   for(const [mode,m] of groups){
     target.append(make("h4",mode));
     for(const c of m.results||m.rows||[]){
       const div=make("div","","eval-case"),passed=c.pass??c.passed;
-      div.append(make("span",passed?"PASS":"FAIL",passed?"chip":"chip warn"),make("p",c.question||"Question not recorded"),make("p","Expected: "+(c.expected_top||c.expected_path||"refusal")+" · Actual: "+((c.actual_sources||c.actual||[c.actual_path||""]).filter(Boolean).join(", ")||"none")+" · "+(c.status||"unknown"),"muted"));
+      div.append(make("span",passed?"PASS":"FAIL",passed?"chip":"chip warn"),make("p",c.question||"Question not recorded"),make("p","Expected: "+(c.expected_top||c.expected_path||(c.expected_page?"page "+c.expected_page:"refusal"))+" · Actual: "+((c.actual_sources||c.actual||[c.actual_path||(c.expected_page&&passed?"Page citation validated":c.status==="refused"?"No source":"Not recorded")]).filter(Boolean).join(", ")||"none")+" · "+(c.status||"unknown"),"muted"));
       target.append(div);
     }
   }
@@ -194,11 +201,11 @@ el("clear-traces").addEventListener("click",async()=>{
   try{await api("/api/clear-traces",{confirm:true});await loadOverview();}
   catch(e){showError(el("trace-list"),e);}
 });
-loadOverview();loadModel();
+loadOverview();loadModel();switchView(views.includes(location.hash.slice(1))?location.hash.slice(1):"ask",false,false);
 
 
-let registeredSnapshot=null,registeredRows=[];
-function resetRegistered(){registeredSnapshot=null;registeredRows=[];el("confirm-registered").checked=false;el("import-registered").disabled=true;}
+let registeredSnapshot=null,registeredRows=[],registeredEpoch=0;
+function resetRegistered(){registeredEpoch++;registeredSnapshot=null;registeredRows=[];el("confirm-registered").checked=false;el("import-registered").disabled=true;}
 function selectedRegistered(){
  const selection=[...el("registered-preview").querySelectorAll("input[type=checkbox]:checked")].map(x=>x.value);
  const count=registeredRows.filter(x=>selection.includes(x.file_id)).reduce((n,x)=>n+x.chunks,0);
@@ -217,9 +224,9 @@ el("refresh-registered").addEventListener("click",async()=>{
 });
 el("registered-select").addEventListener("change",()=>{resetRegistered();el("registered-preview").textContent="Preview the selected folder.";el("registered-selection-count").textContent="0 selected";});
 el("preview-registered").addEventListener("click",async()=>{
- resetRegistered();const id=el("registered-select").value,target=el("registered-preview");if(!id)return;
+ resetRegistered();const epoch=registeredEpoch,id=el("registered-select").value,target=el("registered-preview");if(!id)return;
  target.textContent="Checking files locally. Nothing is indexed.";el("registered-selection-count").textContent="0 selected";
- try{const result=await api("/api/registered-preview?id="+encodeURIComponent(id));if(id!==el("registered-select").value)return;
+ try{const result=await api("/api/registered-preview?id="+encodeURIComponent(id));if(epoch!==registeredEpoch||id!==el("registered-select").value)return;
  target.replaceChildren(make("p",result.ready_count+" ready • "+result.rejected_count+" rejected • "+result.skipped_entries+" excluded entries."));
  registeredRows=result.files;
  for(const file of result.files){
@@ -230,7 +237,7 @@ el("preview-registered").addEventListener("click",async()=>{
  }
  if(result.ready_count)registeredSnapshot={id:id,snapshot:result.snapshot};
  updateRegistered();}
- catch(e){showError(target,e);}
+ catch(e){if(epoch===registeredEpoch)showError(target,e);}
 });
 el("confirm-registered").addEventListener("change",updateRegistered);
 el("import-registered").addEventListener("click",async()=>{

@@ -106,7 +106,9 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(self.get("/api/overview")["trace_count"],0)
         self.assertEqual(self.get("/api/source?id=access-01")["id"],"access-01")
     def test_reports_and_readiness(self):
-        self.assertIn("mixed",self.get("/api/evaluation"))
+        reports=self.get("/api/evaluation")
+        self.assertIn("mixed",reports)
+        self.assertEqual(reports["pdf"]["report"]["extractive"]["passed"],4)
         with patch.object(rag,"model_readiness",return_value={"binary_present":True,"memory_ready":False,"server_ready":False,"model_installed":False,"ready":False,"free_ram_gib":0.8,"reason":"Memory guard"}):
             r=self.get("/api/model")
         self.assertTrue(r["binary_present"]);self.assertFalse(r["ready"])

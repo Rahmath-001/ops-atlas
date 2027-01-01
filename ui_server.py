@@ -22,7 +22,7 @@ ASSETS = {"/": ("ui.html", "text/html; charset=utf-8"),
           "/ui.css": ("ui.css", "text/css; charset=utf-8"),
           "/ui.js": ("ui.js", "text/javascript; charset=utf-8")}
 REPORTS = {"baseline": "evaluation-results.json", "heldout": "heldout-results.json",
-           "mixed": "multi-format-eval-results.json"}
+           "mixed": "multi-format-eval-results.json", "pdf": "pdf-comparison-results.json"}
 MAX_ROWS = 500
 
 def read_db(db):

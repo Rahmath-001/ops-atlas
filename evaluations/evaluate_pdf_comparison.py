@@ -2,10 +2,12 @@
 import argparse,json,tempfile,time,statistics
 from pathlib import Path
 from unittest.mock import patch
-from app import ROOT,build,ask
-from documents import import_directory
-from rag import model_readiness,MODEL
-from test_pdf_ingestion import make_pdf
+from ops_atlas.retrieval import build
+from ops_atlas.rag import ask
+from ops_atlas.paths import BASELINE_CORPUS, LOCAL_RESULTS
+from ops_atlas.documents import import_directory
+from ops_atlas.rag import model_readiness,MODEL
+from examples.fixtures import make_pdf
 CASES=[
  ("How often should the pressure gauge be inspected?",1,"14 days"),
  ("Where should staff retrieve custody parcels from?",2,"locker seven"),
@@ -32,14 +34,15 @@ if __name__=="__main__":
     parser.add_argument("--model",default=MODEL);args=parser.parse_args()
     report={"scope":"Four independently authored synthetic PDF cases, two supported/two unsupported. Not external validation; no user documents.","model_requested":args.include_model}
     with tempfile.TemporaryDirectory() as temp:
-        folder=Path(temp)/"input";folder.mkdir();db=Path(temp)/"test.db";build(db,ROOT/"docs.json")
+        folder=Path(temp)/"input";folder.mkdir();db=Path(temp)/"test.db";build(db,BASELINE_CORPUS)
         (folder/"synthetic-procedures.pdf").write_bytes(make_pdf(["Synthetic calibration: inspect the pressure gauge every 14 days.","Synthetic parcel custody: retrieve packages from locker seven."]))
-        with patch("documents.INPUT_ROOT",folder):import_directory(db,folder)
+        with patch("ops_atlas.documents.INPUT_ROOT",folder):import_directory(db,folder)
         report["extractive"]=measure(db,"extractive",args.model)
         if args.include_model:
             readiness=model_readiness(args.model);report["readiness"]=readiness
             report["ollama"]=measure(db,"ollama",args.model) if readiness["ready"] else {"status":"skipped","reason":readiness["reason"]}
         else:
             report["ollama"]={"status":"not_requested","reason":"Explicit --include-model required. No inference started."}
-    (ROOT/"pdf-comparison-results.json").write_text(json.dumps(report,indent=2),encoding="utf8")
+    LOCAL_RESULTS.mkdir(parents=True,exist_ok=True)
+    (LOCAL_RESULTS/"pdf-comparison-results.json").write_text(json.dumps(report,indent=2),encoding="utf8")
     print(json.dumps(report,indent=2))

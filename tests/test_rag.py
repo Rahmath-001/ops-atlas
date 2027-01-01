@@ -2,8 +2,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from app import ROOT, ask, build
-from rag import Ollama, ModelUnavailable, hybrid_retrieve, MODEL
+from ops_atlas.retrieval import build
+from ops_atlas.rag import ask
+from ops_atlas.paths import PROJECT_ROOT as ROOT, BASELINE_CORPUS, BASELINE_CASES
+from ops_atlas.rag import Ollama, ModelUnavailable, hybrid_retrieve, MODEL
 
 class FakeOllama:
     """Deterministic fake transport; never performs inference."""
@@ -22,7 +24,7 @@ class TestRAG(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
         self.db=Path(self.temp.name)/"test.db"
-        build(self.db,ROOT/"docs.json")
+        build(self.db,BASELINE_CORPUS)
     def tearDown(self):
         self.temp.cleanup()
     def fake(self,data):

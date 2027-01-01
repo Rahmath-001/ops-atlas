@@ -1,14 +1,15 @@
 """Synthetic user-selected folder workflow tests, no user folder access."""
 import json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from app import ROOT,build,retrieve
-import sources
+from ops_atlas.retrieval import build,retrieve
+from ops_atlas.paths import PROJECT_ROOT as ROOT, BASELINE_CORPUS, BASELINE_CASES
+from ops_atlas import sources
 
 class TestSources(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=ROOT)
         self.root=Path(self.temp.name);self.folder=self.root/"projectnotes";self.folder.mkdir()
-        self.db=self.root/"test.db";build(self.db,ROOT/"docs.json")
+        self.db=self.root/"test.db";build(self.db,BASELINE_CORPUS)
         self.doc=self.folder/"handbook.txt";self.doc.write_text("Synthetic turbine inspection checklist requires two signatures.",encoding="utf8")
     def tearDown(self):self.temp.cleanup()
     def cli(self,*args):
@@ -56,7 +57,7 @@ class TestSources(unittest.TestCase):
         self.assertIn(ident2,retrieve(self.db,"turbine inspection checklist")["sources"][0]["provenance"]["path"])
     def test_loopback_registered_api(self):
         import threading,http.client
-        from ui_server import serve
+        from ops_atlas.web.server import serve
         ident=sources.register(self.db,self.folder,"API test")["id"]
         with serve(0,self.db) as server:
             worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
@@ -77,7 +78,7 @@ class TestSources(unittest.TestCase):
                 self.assertEqual(retrieve(self.db,"turbine inspection checklist")["status"],"evidence")
             finally:server.shutdown();worker.join(2)
     def test_mixed_preflight_and_selected_subset(self):
-        from test_pdf_ingestion import make_pdf
+        from examples.fixtures import make_pdf
         (self.folder/"scan.pdf").write_bytes(make_pdf([None]))
         (self.folder/"long.pdf").write_bytes(make_pdf(["synthetic"]*13))
         (self.folder/"bad.json").write_text("{not valid}",encoding="utf8")

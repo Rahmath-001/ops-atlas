@@ -2,7 +2,7 @@
 from pathlib import Path
 from contextlib import closing
 import hashlib,json,os,re,sqlite3,stat
-import documents as d
+from . import documents as d
 
 MAX_ENTRIES=500
 MAX_DEPTH=4

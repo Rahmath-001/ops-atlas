@@ -2,19 +2,20 @@ import http.client
 import json
 import threading
 import tempfile
-import app
+from ops_atlas import retrieval as app
+from ops_atlas.paths import PROJECT_ROOT as ROOT, BASELINE_CORPUS, BASELINE_CASES, WEB_STATIC
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-import rag
-from ui_server import serve
+from ops_atlas import rag
+from ops_atlas.web.server import serve
 
 class UITests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory()
         db=Path(cls.temp.name)/'test.db'
-        app.build(db,app.ROOT/'docs.json')
+        app.build(db,BASELINE_CORPUS)
         cls.model_mock=patch.object(rag.Ollama,'generate',side_effect=rag.ModelUnavailable('Synthetic model-unavailable condition.'))
         cls.model_mock.start()
         cls.server=serve(0,db)
@@ -63,7 +64,7 @@ class UITests(unittest.TestCase):
         out=self.ask("<script>alert(1)</script> password reset links")
         self.assertIsInstance(out["sources"],list)
         self.assertNotIn("<script>",json.dumps(out))
-        js=(Path(__file__).parent/"ui.js").read_text()
+        js=(WEB_STATIC/"ui.js").read_text()
         self.assertNotIn("innerHTML",js)
     def test_cross_origin_and_host(self):
         self.assertEqual(self.request("POST","/api/query",{"question":"refund"},origin=False)[0],403)

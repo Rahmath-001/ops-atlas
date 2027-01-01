@@ -1,8 +1,12 @@
 """New evaluation set for imported multi-format docs; no change to historical held-out report."""
 import json,tempfile,time
 from pathlib import Path
-from app import build, ask, ROOT
-from documents import import_directory
+from ops_atlas.retrieval import build
+from ops_atlas.rag import ask
+from ops_atlas.documents import import_directory
+from ops_atlas.paths import BASELINE_CORPUS, LOCAL_RESULTS
+from examples.fixtures import copy_demo_documents
+from unittest.mock import patch
 CASES=[
  ("How many visitors fit the workshop venue capacity?","workshop-operations.md","Venue capacity"),
  ("How long until workshop registration confirmations after payment?","workshop-operations.md","Registration confirmation"),
@@ -38,9 +42,12 @@ def run(db):
     return {"scope":"New authored synthetic mixed-format retrieval set; no model invoked, not external validation. No tuning on these cases.","modes":outcomes}
 if __name__=="__main__":
     with tempfile.TemporaryDirectory() as temp:
-        db=Path(temp)/"test.db"; build(db,ROOT/"docs.json"); import_directory(db,ROOT/"knowledge_inputs")
+        db=Path(temp)/"test.db"; build(db,BASELINE_CORPUS)
+        fixture_root=Path(temp)/"input";copy_demo_documents(fixture_root)
+        with patch("ops_atlas.documents.INPUT_ROOT",fixture_root):import_directory(db,fixture_root)
         results=run(db)
-    (ROOT/"multi-format-eval-results.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
+    LOCAL_RESULTS.mkdir(parents=True,exist_ok=True)
+    (LOCAL_RESULTS/"multi-format-eval-results.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
     for key,value in results["modes"].items():
         print(key,value["passed"],"/",value["total"],"unsupported refusals",value["unsupported_refused"],"/4")
         for row in value["rows"]:

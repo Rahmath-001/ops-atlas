@@ -6,12 +6,12 @@ import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-import app
-import documents
-import rag
-import ui_server
+from ops_atlas import retrieval as app
+from ops_atlas.paths import PROJECT_ROOT as ROOT, BASELINE_CORPUS, BASELINE_CASES, WEB_STATIC
+from ops_atlas import documents
+from ops_atlas import rag
+from ops_atlas.web import server as ui_server
 
-ROOT=Path(__file__).resolve().parent
 
 class WorkspaceTests(unittest.TestCase):
     @classmethod
@@ -21,7 +21,7 @@ class WorkspaceTests(unittest.TestCase):
         cls.inbox=cls.root/"synthetic_inbox"
         cls.inbox.mkdir()
         cls.db=cls.root/"index.db"
-        app.build(cls.db, ROOT/"docs.json")
+        app.build(cls.db, BASELINE_CORPUS)
         cls.patch_root=patch.object(documents,"INPUT_ROOT",cls.root)
         cls.patch_inbox=patch.object(ui_server,"INBOX",cls.inbox)
         cls.patch_root.start();cls.patch_inbox.start()

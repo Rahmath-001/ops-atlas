@@ -15,3 +15,6 @@ knowledge_inputs/*
 !knowledge_inputs/inventory-thresholds.csv
 !knowledge_inputs/maintenance-handbook.txt
 !knowledge_inputs/workshop-operations.md
+
+# Locally regenerated synthetic evaluation reports
+evaluations/runs/

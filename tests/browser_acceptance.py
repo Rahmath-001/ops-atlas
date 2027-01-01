@@ -1,12 +1,13 @@
 """Real-browser acceptance; isolated synthetic index, one headless installed Chrome process."""
 import json, threading, tempfile, shutil, os, sys
-from test_pdf_ingestion import make_pdf
-import sources
+from examples.fixtures import make_pdf, copy_demo_documents
+from ops_atlas import sources
 from pathlib import Path
 from unittest.mock import patch
 from playwright.sync_api import sync_playwright, expect
-import app, documents, rag, ui_server
-ROOT=Path(__file__).resolve().parent
+from ops_atlas import retrieval as app, documents, rag
+from ops_atlas.web import server as ui_server
+from ops_atlas.paths import PROJECT_ROOT as ROOT, BASELINE_CORPUS, BROWSER_EVIDENCE
 
 def main():
     memory=rag.memory_available()
@@ -16,24 +17,21 @@ def main():
                 memory=int(line.split()[1])*1024;break
     if (memory or 0) < 1024**3:
         raise SystemExit("Skipped browser launch: free RAM below 1 GiB. Close unnecessary applications yourself, then rerun.")
-    out=ROOT/"ui-evidence"
+    out=BROWSER_EVIDENCE
     out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=Path.home()) as t:
         path=Path(t); inbox=path/"synthetic_inbox";inbox.mkdir()
         (inbox/"browser-test.md").write_text("# Browser evidence\nSynthetic cobalt warehouse lockers require yellow access tags.",encoding="utf-8")
-        db=path/"knowledge.db";app.build(db,ROOT/"docs.json")
+        db=path/"knowledge.db";app.build(db,BASELINE_CORPUS)
         selected=path/"projectnotes";selected.mkdir()
         (selected/"reference.txt").write_text("Synthetic amber cabinet inventory requires quarterly review.",encoding="utf8")
         (selected/"malformed.json").write_text("{",encoding="utf8")
         (inbox/"browser-citations.pdf").write_bytes(make_pdf(["Synthetic aviation hangar access requires a green permit.", "Synthetic helium cylinder storage uses bay seven."]))
         ident=sources.register(db,selected,"Synthetic browser sample")["id"]
-        for p in documents.INPUT_ROOT.glob("*"):
-            if p.is_file() and p.suffix.lower() in documents.ALLOWED:shutil.copy2(p,path/p.name)
         with patch.object(documents,"INPUT_ROOT",path), patch.object(ui_server,"INBOX",inbox),patch.object(rag.Ollama,"generate",side_effect=rag.ModelUnavailable("Synthetic model-unavailable regression condition.")):
             # Import only top-level synthetic training fixtures before acceptance; inbox imports happen via UI.
             initial=path/"initial";initial.mkdir()
-            for p in path.iterdir():
-                if p.is_file() and p.suffix.lower() in documents.ALLOWED:shutil.copy2(p,initial/p.name)
+            copy_demo_documents(initial)
             documents.import_directory(db,initial)
             server=ui_server.serve(0,db)
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

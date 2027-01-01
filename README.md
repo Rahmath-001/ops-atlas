@@ -1,47 +1,117 @@
 # Ops Atlas
 
-Local-first document intelligence for learning and evidence retrieval. A small Python application with SQLite FTS5, a browser workspace, explicit import review and optional local Ollama. All bundled examples are synthetic. No hosted inference API, credentials, company data, live indexes or model binaries are included.
+Local-first document intelligence for evidence retrieval and learning. A lightweight Python application with SQLite FTS5, a responsive browser workspace, explicit import review, and optional local Ollama. All bundled example documents are synthetic. No hosted inference API, credential, company document, live index or model binary is distributed.
 
-## Quick start (Windows, Python 3.13)
+## Quick start
 
-    python -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe app.py ingest
-    .\.venv\Scripts\python.exe app.py import-docs
-    .\.venv\Scripts\python.exe ui_server.py
+Run from a fresh source checkout on Windows with Python 3.13 and SQLite FTS5:
 
-Open http://127.0.0.1:8765/ on the same computer. Stop with Ctrl+C. Extractive retrieval needs no model or internet. The PDF dependency is pypdf. Use Windows Python with SQLite FTS5 support. Browser QA is optional and requires the Playwright package and an installed compatible browser. Setup dependencies may require internet.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m ops_atlas ingest
+.\.venv\Scripts\python.exe -m ops_atlas import-docs
+.\.venv\Scripts\python.exe -m ops_atlas.web.server
+```
 
-## What it does
-- Keyword BM25 and lexical-gated character-similarity hybrid retrieval with exact source citations and refusal when evidence is weak.
-- Optional local Ollama structured evidence selection; exact quote and source ID validation, not a guarantee of semantic correctness.
-- TXT, Markdown, CSV, JSON and text PDF. Explicitly register a single local folder, review per-file parse results and select only approved files. Scanned PDFs, Office documents and media are not supported.
-- Atomic versioned indexing, duplicate detection within a source, source/page or line provenance, metadata-only query traces (opt-in), and index removal without deleting original files.
-- Browser overview, query/evidence, corpus, import, evaluation and privacy workspaces.
+Open http://127.0.0.1:8765/ on the same device. Stop the server with Ctrl+C. Extractive retrieval requires no model or internet. Dependency installation may require internet. Existing users can still run `python app.py` and `python ui_server.py`. **If your checkout already contains private data, read [migration and local storage](docs/MIGRATION.md) before running commands.**
+
+Try:
+
+```powershell
+python -m ops_atlas ask "workshop venue capacity" --provider extractive
+python -m ops_atlas ask "quantum entanglement" --provider extractive
+python -m ops_atlas stats
+```
+
+## Capabilities
+
+- BM25 keyword search and lexical-gated character-similarity hybrid retrieval with exact citations and weak-evidence refusal.
+- Optional local Ollama structured evidence selection. Exact attribution validation is not a guarantee of semantic correctness.
+- TXT, Markdown, CSV, JSON and text PDFs. Explicit local registration, per-file validation and selected batch import. Scans, Office documents and media are not supported.
+- Atomic versioned indexing, duplicate detection within a source, source/page or line provenance, opt-in metadata-only traces, and index removal without deleting originals.
+- Five responsive workspaces: ask/evidence, corpus, import, evaluation and history/privacy.
+
+## Repository structure
+
+```text
+ops-atlas/
+  ops_atlas/                 application package
+    cli.py                   command routing
+    paths.py                 checkout-relative settings and paths
+    retrieval.py             SQLite FTS5 index and retrieval
+    rag.py                   hybrid ranking and local model adapter
+    documents.py             bounded ingestion, provenance and trace schema
+    sources.py               explicit folder registration and reviewed import
+    web/
+      server.py              loopback HTTP API
+      static/                HTML, CSS, JavaScript
+  examples/                  synthetic baseline corpus and shared fixtures
+  knowledge_inputs/          four synthetic input samples + local inbox
+  evaluations/
+    cases/                   baseline and held-out prompts
+    results/                 archived, versioned synthetic reports
+    runs/                    generated locally, ignored by Git
+    evaluate_*.py            independent evaluation entrypoints
+  tests/                     regression suites and browser QA
+  scripts/                   optional local Ollama launch script
+  docs/                      architecture, migration, verification
+  app.py                     compatibility CLI launcher
+  ui_server.py               compatibility web launcher
+  Start-Ollama.ps1           compatibility runtime launcher
+  requirements.txt           application dependency
+  requirements-browser.txt   optional browser QA dependency
+```
+
+Read [architecture](docs/ARCHITECTURE.md), [local data and migration](docs/MIGRATION.md), [development workflow](docs/DEVELOPMENT.md), and [verification](docs/VERIFICATION.md). The application is run from the source checkout, not installed as a wheel into site-packages.
 
 ## Local ingestion
-Use a specific subfolder inside your own user profile, not entire Desktop/Documents or system folders:
 
-    python app.py register-source "C:/Users/YourName/Documents/ChosenFolder" --label "Project notes"
+Use a specific folder inside your own user profile, not the whole Desktop/Documents or a system folder:
 
-Open Import inbox > Registered local folders > Load registered folders > select folder > Validate eligible files locally. Each candidate is parsed locally; only names, chunk count and sanitized validation reasons are shown. Check only appropriate ready files, confirm and index. Defaults are unchecked. Limit per preview: 80 candidate files, 2 MiB total, 256 KiB per file, 500 scanned entries and four directory levels. PDF max 12 pages and 48,000 extracted characters. Select at most 400 chunks per import. For oversized folders, choose smaller subfolders. Sensitive-looking names, hidden files, system entries, linked paths and unsupported formats are excluded; this is heuristic, not guaranteed detection. Original files are unchanged. CLI alternative: preview-source SOURCE_ID; import-source SOURCE_ID --snapshot SNAPSHOT --file FILE_ID --confirm (repeat --file for each selected file). remove-source SOURCE_ID --confirm removes the index/config, not originals; this is not secure erasure.
+```powershell
+python -m ops_atlas register-source "C:/Users/YourName/Documents/ChosenFolder" --label "Project notes"
+```
 
-## Optional model
-Obtain Windows portable Ollama only from its official release: https://github.com/ollama/ollama/releases and verify its published checksum. Extract to runtime/ollama so ollama.exe is there. No binary/model is distributed here. Run Start-Ollama.ps1 from a local PowerShell when at least 2 GiB available RAM and port 11434 is free; it sets loopback-only and no-cloud for that process. Do not weaken system security settings. In a separate terminal use the portable executable to pull a local supported model such as qwen2.5:0.5b from https://ollama.com/library/qwen2.5; use the configured project model directory from the launch script. Test:
+Open **Import inbox > Registered local folders > Load registered folders > select folder > Validate eligible files locally**. Candidates are parsed locally; file name, chunk count and sanitized validation reason are shown. Review the candidates, check only appropriate ready files, confirm and index. Defaults are unchecked. The registered-folder preview is limited to 80 files, 2 MiB total, 256 KiB per file, 500 entries and four nested levels; text PDF maximum is 12 pages/48,000 extracted characters. Select up to 400 chunks per import. For oversized folders choose smaller subfolders. Sensitive-looking names, links, hidden/system files and unsupported formats are excluded, but this heuristic cannot detect all secrets.
 
-    python app.py ask "workshop venue capacity" --provider extractive
-    python app.py ask "workshop venue capacity" --provider ollama
+CLI equivalents:
 
-Model unavailable is clearly distinguished from a generated answer. No automatic download, cloud route or proxy in the application.
+```powershell
+python -m ops_atlas list-sources
+python -m ops_atlas preview-source SOURCE_ID
+python -m ops_atlas import-source SOURCE_ID --snapshot SNAPSHOT --file FILE_ID --confirm
+python -m ops_atlas remove-source SOURCE_ID --confirm
+```
 
-## Tests
-    python -B -m unittest test_app test_rag test_documents test_pdf_ingestion test_ui test_workspace_ui test_sources -v
-    python -B evaluate_multi_format.py
-    python -B evaluate_pdf_comparison.py
+Repeat `--file` for multiple reviewed IDs. Removal deletes the indexed source and config, not originals; it is not secure erasure.
 
-Optional real local comparison: python -B evaluate_pdf_comparison.py --include-model (only when readiness passes). See VERIFICATION.md for measured results, limitations and engineering decisions.
+## Optional local model
 
-## Security / limitations
-Single-user, localhost-only learning prototype, not a hardened production service. The SQLite database is not encrypted; imported documents are copied into the index. Do not upload the index, runtime, source mappings, private documents or screenshots. Model prompt-injection detection and exact citation checking reduce errors but do not guarantee correctness. No multi-user access control or hostile-filesystem protection. Pattern-based sensitive names cannot detect secrets in ordinary files. Use only files you are authorized to process, review every file, and avoid simultaneous file changes. PDF extraction is not OCR or reliable layout reconstruction. Source files are never sent to a remote model.
+Obtain Windows portable Ollama from its [official releases](https://github.com/ollama/ollama/releases), verify the published checksum, and extract it under `runtime/ollama/` so `ollama.exe` is there. No binary or model is included. Use `scripts/Start-Ollama.ps1` in PowerShell when at least 2 GiB RAM is available and port 11434 is free (the original root launcher also works). It configures loopback and no-cloud for that process only. Do not weaken system protections. In a separate terminal use the portable executable to pull a supported local model such as [qwen2.5:0.5b](https://ollama.com/library/qwen2.5) into the configured project model directory. Then:
 
-Educational inspiration: https://github.com/jamwithai/production-agentic-rag-course. This project is independently implemented with AI assistance; it is not a copy of the course or evidence of unaided authorship.
+```powershell
+python -m ops_atlas ask "workshop venue capacity" --provider ollama
+```
+
+The UI explicitly labels extractive fallback and model-unavailable states. No automatic download, remote model route or proxy.
+
+## Tests and evaluation
+
+```powershell
+python -B -m unittest discover -s tests -v
+python -B -m evaluations.evaluate_heldout
+python -B -m evaluations.evaluate_multi_format
+python -B -m evaluations.evaluate_pdf_comparison
+```
+
+All evaluation runners use isolated synthetic data, keep archived reports intact, and write to ignored `evaluations/runs/`. The browser Evaluation view prefers local generated reports when available, otherwise the archived ones. The PDF comparison accepts `--include-model` only as explicit opt-in and only if readiness passes. Optional browser smoke: install `requirements-browser.txt`, verify sufficient available RAM, then run `python -B -m tests.browser_acceptance`. Existing screenshots and live private indices are never test inputs.
+
+## Safety and limits
+
+Single-user, localhost-only prototype, not a hardened production service. SQLite is not encrypted; indexed copies may remain after originals disappear. Do not upload the index, runtime, registered source mapping, private documents or screenshots. Pattern-based sensitive-name filtering is not content DLP. Exact citation validation and prompt-injection heuristics are not correctness or security guarantees. Use only documents you are authorized to process, keep the app on a trusted local account and browser, review file selections, and avoid concurrent changes while importing. Text PDF extraction is not OCR or precise layout reconstruction. No guarantee of external retrieval accuracy.
+
+See [verification](docs/VERIFICATION.md) for measured results and limitations, including the retained synthetic held-out failure.
+
+
+Educational inspiration: https://github.com/jamwithai/production-agentic-rag-course. This project is independently implemented with AI assistance, not a copy of the course or evidence of unaided authorship. Source documents are not sent to a remote model by the application.

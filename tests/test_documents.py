@@ -2,8 +2,10 @@
 import json, sqlite3,tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from app import ROOT, build, retrieve, ask
-from documents import import_directory,list_documents,stats,audit
+from ops_atlas.retrieval import build,retrieve
+from ops_atlas.rag import ask
+from ops_atlas.paths import PROJECT_ROOT as ROOT, BASELINE_CORPUS, BASELINE_CASES
+from ops_atlas.documents import import_directory,list_documents,stats,audit
 
 class TestDocuments(unittest.TestCase):
     def setUp(self):
@@ -11,8 +13,8 @@ class TestDocuments(unittest.TestCase):
         self.root=Path(self.temp.name)/"input"
         self.root.mkdir()
         self.db=Path(self.temp.name)/"test.db"
-        build(self.db,ROOT/"docs.json")
-        self.patch=patch("documents.INPUT_ROOT",self.root); self.patch.start()
+        build(self.db,BASELINE_CORPUS)
+        self.patch=patch("ops_atlas.documents.INPUT_ROOT",self.root); self.patch.start()
         (self.root/"schedule.md").write_text("# Workshop bookings\nConfirm workshop bookings within 48 hours of payment.\n\n# Lost tickets\nReissue lost workshop tickets through the reception desk.\n",encoding="utf-8")
         (self.root/"stock.csv").write_text("item,threshold,contact\nspare filters,20 units,stock controller\n",encoding="utf-8")
         (self.root/"policy.json").write_text('{"Cancellation policy":{"notice":"72 hours","credit":"voucher"}}',encoding="utf-8")
@@ -61,7 +63,7 @@ class TestDocuments(unittest.TestCase):
         self.assertEqual(stats(self.db)["indexed_sections"],original["indexed_sections"])
     def test_fixture_rebuild_preserves_imports(self):
         import_directory(self.db,self.root)
-        build(self.db,ROOT/"docs.json")
+        build(self.db,BASELINE_CORPUS)
         self.assertEqual(stats(self.db)["imported_documents"],4)
         self.assertEqual(stats(self.db)["legacy_sections"],5)
         self.assertEqual(retrieve(self.db,"spare filters threshold")["status"],"evidence")

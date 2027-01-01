@@ -149,7 +149,7 @@ def hybrid_retrieve(db,question,limit=3,*,adapter=None,embedding_model=None):
     Only sources passing a conservative retrieval-evidence gate can be returned.
     No dense similarity threshold represented as a probability.
     """
-    from app import retrieve, tokens
+    from .retrieval import retrieve, tokens
     baseline=retrieve(db,question,limit=10)
     if baseline["status"]=="refused":
         return baseline
@@ -204,7 +204,7 @@ def _validate(response,sources):
     return selected
 
 def _ask(db,question,*,provider="auto",model=MODEL,retrieval="lexical",embedding_model=None,adapter=None):
-    from app import retrieve
+    from .retrieval import retrieve
     if not isinstance(question,str) or not question.strip() or len(question)>MAX_QUESTION:
         return {"status":"refused","reason":"Question must be non-empty and at most 500 characters.","sources":[],"answer":"","citations":[],"provider":"none","retrieval":retrieval}
     if provider not in ("auto","extractive","ollama") or retrieval not in ("lexical","hybrid"):
@@ -249,7 +249,7 @@ def ask(db,question,*,provider="auto",model=MODEL,retrieval="lexical",embedding_
     start=time.perf_counter()
     result=_ask(db,question,provider=provider,model=model,retrieval=retrieval,embedding_model=embedding_model,adapter=adapter)
     if trace and isinstance(question,str):
-        from documents import record_trace
+        from .documents import record_trace
         try:
             record_trace(db,question,result,(time.perf_counter()-start)*1000)
         except (sqlite3.Error,OSError):
@@ -259,9 +259,8 @@ def ask(db,question,*,provider="auto",model=MODEL,retrieval="lexical",embedding_
 
 def model_readiness(model=MODEL):
     """Read-only portable binary/available memory/local tags probe. Never starts or loads."""
-    from pathlib import Path
-    root=Path(__file__).resolve().parent
-    exe=root/"runtime"/"ollama"/"ollama.exe"
+    from .paths import RUNTIME_ROOT
+    exe=RUNTIME_ROOT/"ollama"/"ollama.exe"
     free=memory_available()
     result={"binary_present":exe.is_file(),"free_ram_gib":round(free/2**30,2) if free is not None else None,
             "memory_ready":free is not None and free>=MIN_FREE_BYTES,"server_ready":False,"model_installed":False,"ready":False,

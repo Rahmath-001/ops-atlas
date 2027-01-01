@@ -2,8 +2,7 @@
 import csv, hashlib, io, json, re, sqlite3, time
 from contextlib import closing
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent
-INPUT_ROOT=ROOT/"knowledge_inputs"
+from .paths import INPUT_ROOT
 ALLOWED={".txt",".md",".csv",".json",".pdf"}
 MAX_PDF_PAGES=12
 MAX_PDF_TEXT=48_000

@@ -1,0 +1,18 @@
+[
+ {"q":"unused software subscription purchase refunded in 14 calendar days","expected":"refund-01"},
+ {"q":"refund reach original payment method business days","expected":"refund-01"},
+ {"q":"change shipping address before dispatch","expected":"delivery-01"},
+ {"q":"standard orders dispatch two business days","expected":"delivery-01"},
+ {"q":"expired password reset link account recovery page","expected":"access-01"},
+ {"q":"should support ask customers for their passwords","expected":"access-01"},
+ {"q":"outage affecting multiple customers P1","expected":"incident-01"},
+ {"q":"notify incident coordinator within 15 minutes","expected":"incident-01"},
+ {"q":"accounting team approves billing invoice adjustments","expected":"invoice-01"},
+ {"q":"record a revision reason for invoice corrections","expected":"invoice-01"},
+ {"q":"What temperature should I bake sourdough bread at?","expected":null},
+ {"q":"How can I calculate the gravitational force between planets?","expected":null},
+ {"q":"Tell me the names of the board members.","expected":null},
+ {"q":"Can I get a refund for an unused annual subscription thirty days after purchase?","expected":"refund-01"},
+ {"q":"What is the maximum file size for uploading an avatar?","expected":null},
+ {"q":"Who can approve a change to the original invoice number?","expected":"invoice-01"}
+]

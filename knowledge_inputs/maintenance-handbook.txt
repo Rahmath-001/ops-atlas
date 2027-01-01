@@ -1,0 +1,4 @@
+Borrowed projector return checklist requires a power cable and inspection signature. The facilities officer confirms that all accessories are present.
+Maintenance requests for cooling units require an asset tag and fault description. The workshop maintenance lead routes the request.
+
+Weekly maintenance review happens each Monday at 10:00 in the synthetic scenario. The team documents the repair status and next action.

@@ -1,0 +1,4 @@
+item,minimum stock,owner,reorder procedure
+spare filters,20 units,stock controller,create supplier order draft
+packing labels,100 units,warehouse lead,confirm approved template
+thermal paper rolls,12 units,stock controller,check supplier delivery estimate

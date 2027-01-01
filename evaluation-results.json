@@ -1,0 +1,75 @@
+{
+  "cases": 8,
+  "passed": 8,
+  "accuracy": 1.0,
+  "results": [
+    {
+      "question": "annual subscription refund eligibility",
+      "expected_top": "refund-01",
+      "actual": [
+        "refund-01"
+      ],
+      "status": "evidence",
+      "pass": true
+    },
+    {
+      "question": "approved refund processing days",
+      "expected_top": "refund-01",
+      "actual": [
+        "refund-01"
+      ],
+      "status": "evidence",
+      "pass": true
+    },
+    {
+      "question": "order dispatch shipping address changes",
+      "expected_top": "delivery-01",
+      "actual": [
+        "delivery-01"
+      ],
+      "status": "evidence",
+      "pass": true
+    },
+    {
+      "question": "password reset links expire",
+      "expected_top": "access-01",
+      "actual": [
+        "access-01"
+      ],
+      "status": "evidence",
+      "pass": true
+    },
+    {
+      "question": "service outage priority classification",
+      "expected_top": "incident-01",
+      "actual": [
+        "incident-01"
+      ],
+      "status": "evidence",
+      "pass": true
+    },
+    {
+      "question": "invoice corrections original number revision reason",
+      "expected_top": "invoice-01",
+      "actual": [
+        "invoice-01"
+      ],
+      "status": "evidence",
+      "pass": true
+    },
+    {
+      "question": "quantum entanglement experiment",
+      "expected_top": null,
+      "actual": [],
+      "status": "refused",
+      "pass": true
+    },
+    {
+      "question": "restaurant pizza ingredients",
+      "expected_top": null,
+      "actual": [],
+      "status": "refused",
+      "pass": true
+    }
+  ]
+}

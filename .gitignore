@@ -1,0 +1,17 @@
+# Deny all local data, indexes and artifacts.
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.tmp
+*.pyc
+__pycache__/
+.venv/
+.env*
+runtime/
+ui-evidence/
+knowledge_inputs/*
+!knowledge_inputs/facility-reference.json
+!knowledge_inputs/inventory-thresholds.csv
+!knowledge_inputs/maintenance-handbook.txt
+!knowledge_inputs/workshop-operations.md

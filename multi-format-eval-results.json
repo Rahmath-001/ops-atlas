@@ -1,0 +1,339 @@
+{
+  "scope": "New authored synthetic mixed-format retrieval set; no model invoked, not external validation. No tuning on these cases.",
+  "modes": {
+    "lexical": {
+      "total": 16,
+      "passed": 16,
+      "unsupported_refused": 4,
+      "rows": [
+        {
+          "question": "How many visitors fit the workshop venue capacity?",
+          "expected_path": "workshop-operations.md",
+          "expected_section": "Venue capacity",
+          "actual_path": "workshop-operations.md",
+          "actual_section": "Venue capacity",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.18
+        },
+        {
+          "question": "How long until workshop registration confirmations after payment?",
+          "expected_path": "workshop-operations.md",
+          "expected_section": "Registration confirmation",
+          "actual_path": "workshop-operations.md",
+          "actual_section": "Registration confirmation",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 2.25
+        },
+        {
+          "question": "Where can we reissue lost workshop tickets?",
+          "expected_path": "workshop-operations.md",
+          "expected_section": "Entry credentials",
+          "actual_path": "workshop-operations.md",
+          "actual_section": "Entry credentials",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 2.1
+        },
+        {
+          "question": "spare filters reorder minimum stock",
+          "expected_path": "inventory-thresholds.csv",
+          "expected_section": "CSV row ending at line 2",
+          "actual_path": "inventory-thresholds.csv",
+          "actual_section": "CSV row ending at line 2",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.87
+        },
+        {
+          "question": "packing labels approved template procedure",
+          "expected_path": "inventory-thresholds.csv",
+          "expected_section": "CSV row ending at line 3",
+          "actual_path": "inventory-thresholds.csv",
+          "actual_section": "CSV row ending at line 3",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.86
+        },
+        {
+          "question": "thermal paper rolls minimum stock",
+          "expected_path": "inventory-thresholds.csv",
+          "expected_section": "CSV row ending at line 4",
+          "actual_path": "inventory-thresholds.csv",
+          "actual_section": "CSV row ending at line 4",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.68
+        },
+        {
+          "question": "equipment cancellation voucher notice",
+          "expected_path": "facility-reference.json",
+          "expected_section": "Equipment cancellation",
+          "actual_path": "facility-reference.json",
+          "actual_section": "Equipment cancellation",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.32
+        },
+        {
+          "question": "visitor temporary badge return departure",
+          "expected_path": "facility-reference.json",
+          "expected_section": "Visitor access",
+          "actual_path": "facility-reference.json",
+          "actual_section": "Visitor access",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.35
+        },
+        {
+          "question": "equipment deposits inspection signature",
+          "expected_path": "facility-reference.json",
+          "expected_section": "Equipment deposits",
+          "actual_path": "facility-reference.json",
+          "actual_section": "Equipment deposits",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.43
+        },
+        {
+          "question": "borrowed projector power cable return checklist",
+          "expected_path": "maintenance-handbook.txt",
+          "expected_section": "Document",
+          "actual_path": "maintenance-handbook.txt",
+          "actual_section": "Document",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.55
+        },
+        {
+          "question": "cooling units asset tag fault description",
+          "expected_path": "maintenance-handbook.txt",
+          "expected_section": "Document",
+          "actual_path": "maintenance-handbook.txt",
+          "actual_section": "Document",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.41
+        },
+        {
+          "question": "weekly maintenance review Monday repair status",
+          "expected_path": "maintenance-handbook.txt",
+          "expected_section": "Document",
+          "actual_path": "maintenance-handbook.txt",
+          "actual_section": "Document",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 1.94
+        },
+        {
+          "question": "what is the exchange rate for Canadian dollars",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 1.82
+        },
+        {
+          "question": "how to transplant a rose bush",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 1.77
+        },
+        {
+          "question": "orbital mechanics transfer calculation",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 1.49
+        },
+        {
+          "question": "retirement pension tax advice",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 1.21
+        }
+      ]
+    },
+    "hybrid": {
+      "total": 16,
+      "passed": 16,
+      "unsupported_refused": 4,
+      "rows": [
+        {
+          "question": "How many visitors fit the workshop venue capacity?",
+          "expected_path": "workshop-operations.md",
+          "expected_section": "Venue capacity",
+          "actual_path": "workshop-operations.md",
+          "actual_section": "Venue capacity",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 4.84
+        },
+        {
+          "question": "How long until workshop registration confirmations after payment?",
+          "expected_path": "workshop-operations.md",
+          "expected_section": "Registration confirmation",
+          "actual_path": "workshop-operations.md",
+          "actual_section": "Registration confirmation",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 4.08
+        },
+        {
+          "question": "Where can we reissue lost workshop tickets?",
+          "expected_path": "workshop-operations.md",
+          "expected_section": "Entry credentials",
+          "actual_path": "workshop-operations.md",
+          "actual_section": "Entry credentials",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 5.77
+        },
+        {
+          "question": "spare filters reorder minimum stock",
+          "expected_path": "inventory-thresholds.csv",
+          "expected_section": "CSV row ending at line 2",
+          "actual_path": "inventory-thresholds.csv",
+          "actual_section": "CSV row ending at line 2",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 4.12
+        },
+        {
+          "question": "packing labels approved template procedure",
+          "expected_path": "inventory-thresholds.csv",
+          "expected_section": "CSV row ending at line 3",
+          "actual_path": "inventory-thresholds.csv",
+          "actual_section": "CSV row ending at line 3",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.58
+        },
+        {
+          "question": "thermal paper rolls minimum stock",
+          "expected_path": "inventory-thresholds.csv",
+          "expected_section": "CSV row ending at line 4",
+          "actual_path": "inventory-thresholds.csv",
+          "actual_section": "CSV row ending at line 4",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.52
+        },
+        {
+          "question": "equipment cancellation voucher notice",
+          "expected_path": "facility-reference.json",
+          "expected_section": "Equipment cancellation",
+          "actual_path": "facility-reference.json",
+          "actual_section": "Equipment cancellation",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 4.32
+        },
+        {
+          "question": "visitor temporary badge return departure",
+          "expected_path": "facility-reference.json",
+          "expected_section": "Visitor access",
+          "actual_path": "facility-reference.json",
+          "actual_section": "Visitor access",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.98
+        },
+        {
+          "question": "equipment deposits inspection signature",
+          "expected_path": "facility-reference.json",
+          "expected_section": "Equipment deposits",
+          "actual_path": "facility-reference.json",
+          "actual_section": "Equipment deposits",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.4
+        },
+        {
+          "question": "borrowed projector power cable return checklist",
+          "expected_path": "maintenance-handbook.txt",
+          "expected_section": "Document",
+          "actual_path": "maintenance-handbook.txt",
+          "actual_section": "Document",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.56
+        },
+        {
+          "question": "cooling units asset tag fault description",
+          "expected_path": "maintenance-handbook.txt",
+          "expected_section": "Document",
+          "actual_path": "maintenance-handbook.txt",
+          "actual_section": "Document",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 3.84
+        },
+        {
+          "question": "weekly maintenance review Monday repair status",
+          "expected_path": "maintenance-handbook.txt",
+          "expected_section": "Document",
+          "actual_path": "maintenance-handbook.txt",
+          "actual_section": "Document",
+          "status": "evidence",
+          "passed": true,
+          "elapsed_ms": 4.72
+        },
+        {
+          "question": "what is the exchange rate for Canadian dollars",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 1.01
+        },
+        {
+          "question": "how to transplant a rose bush",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 1.08
+        },
+        {
+          "question": "orbital mechanics transfer calculation",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 0.87
+        },
+        {
+          "question": "retirement pension tax advice",
+          "expected_path": null,
+          "expected_section": null,
+          "actual_path": null,
+          "actual_section": null,
+          "status": "refused",
+          "passed": true,
+          "elapsed_ms": 0.91
+        }
+      ]
+    }
+  }
+}

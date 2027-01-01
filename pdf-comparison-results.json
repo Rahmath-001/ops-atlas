@@ -1,0 +1,48 @@
+{
+  "scope": "Four independently authored synthetic PDF cases, two supported/two unsupported. Not external validation; no user documents.",
+  "model_requested": false,
+  "extractive": {
+    "total": 4,
+    "passed": 4,
+    "mean_ms": 2.85,
+    "actual_model_answers": 0,
+    "rows": [
+      {
+        "question": "How often should the pressure gauge be inspected?",
+        "status": "evidence",
+        "actual_provider": "extractive",
+        "expected_page": 1,
+        "passed": true,
+        "elapsed_ms": 3.85
+      },
+      {
+        "question": "Where should staff retrieve custody parcels from?",
+        "status": "evidence",
+        "actual_provider": "extractive",
+        "expected_page": 2,
+        "passed": true,
+        "elapsed_ms": 2.83
+      },
+      {
+        "question": "Which refrigeration temperature for mango desserts?",
+        "status": "refused",
+        "actual_provider": "extractive",
+        "expected_page": null,
+        "passed": true,
+        "elapsed_ms": 2.53
+      },
+      {
+        "question": "How do I configure a satellite trajectory?",
+        "status": "refused",
+        "actual_provider": "extractive",
+        "expected_page": null,
+        "passed": true,
+        "elapsed_ms": 2.21
+      }
+    ]
+  },
+  "ollama": {
+    "status": "not_requested",
+    "reason": "Explicit --include-model required. No inference started."
+  }
+}

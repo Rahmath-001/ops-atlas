@@ -1,0 +1,10 @@
+[
+ {"q":"annual subscription refund eligibility","expected":"refund-01"},
+ {"q":"approved refund processing days","expected":"refund-01"},
+ {"q":"order dispatch shipping address changes","expected":"delivery-01"},
+ {"q":"password reset links expire","expected":"access-01"},
+ {"q":"service outage priority classification","expected":"incident-01"},
+ {"q":"invoice corrections original number revision reason","expected":"invoice-01"},
+ {"q":"quantum entanglement experiment","expected":null},
+ {"q":"restaurant pizza ingredients","expected":null}
+]
